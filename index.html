@@ -135,6 +135,20 @@
   .ai-response { margin-top: 14px; padding: 14px; border-radius: var(--radius-md); background: var(--surface-muted); font-size: 14px; line-height: 1.7; color: var(--text-primary); white-space: pre-wrap; }
   .ai-response:empty { display: none; }
   .ai-response.loading { color: var(--text-secondary); font-style: italic; display:block; }
+  .tutor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .tutor-field label { display:block; font-size: 12px; color: var(--text-secondary); font-weight: 800; margin-bottom: 6px; }
+  .tutor-field select, .tutor-field input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-elevated); color: var(--text-primary); font: inherit; }
+  .ai-actions { display:flex; flex-wrap:wrap; gap: 10px; align-items:center; margin-top: 10px; }
+  .btn-secondary { margin-top: 10px; padding: 9px 12px; font-size: 13px; font-weight: 800; border: 1px solid var(--border); border-radius: 12px; background: transparent; cursor: pointer; color: var(--text-secondary); transition: .16s ease; }
+  .btn-secondary:hover { color: var(--text-primary); background: var(--surface-muted); }
+  .tutor-note { font-size: 12px; color: var(--text-secondary); line-height: 1.55; margin-top: 10px; }
+  .ai-response h3 { font-size: 16px; margin: 8px 0 6px; }
+  .ai-response ul, .ai-response ol { padding-left: 20px; margin: 8px 0; }
+  .ai-response li { margin: 4px 0; }
+  .ai-response code { background: rgba(127,127,127,.14); padding: 2px 5px; border-radius: 6px; }
+  .ai-response pre { overflow:auto; padding: 12px; border-radius: 12px; background: rgba(0,0,0,.22); border: 1px solid var(--border); margin: 10px 0; }
+  .ai-response pre code { background: transparent; padding: 0; }
+  @media (max-width: 720px) { .tutor-grid { grid-template-columns: 1fr; } }
   .quick-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
   .quick-btn { padding: 8px 12px; font-size: 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-solid); cursor: pointer; color: var(--text-secondary); font-weight: 700; transition: .16s ease; }
   .quick-btn:hover { border-color: var(--border-strong); color: var(--text-primary); transform: translateY(-1px); }
@@ -449,18 +463,43 @@
 
   <!-- AI TUTOR -->
   <div id="tab-tutor" class="section">
-    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem;">Ask anything about Python or your current project. Your AI tutor explains concepts and writes code with you step by step.</p>
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:1rem;">Use this coding tutor when you are stuck, need help building something, or want an error explained. It works inside this file with no exposed API key.</p>
     <div class="quick-btns">
-      <button class="quick-btn" onclick="fillQ('What is the difference between a list and a dictionary in Python?')">Lists vs dicts</button>
-      <button class="quick-btn" onclick="fillQ('Explain Python OOP: classes, __init__, and self with a simple example')">Explain OOP</button>
-      <button class="quick-btn" onclick="fillQ('What are Python decorators and when should I use them?')">Decorators</button>
-      <button class="quick-btn" onclick="fillQ('How does error handling with try/except work in Python?')">Error handling</button>
-      <button class="quick-btn" onclick="fillQ('What is a list comprehension and how do I write one?')">List comprehensions</button>
-      <button class="quick-btn" onclick="fillQ('Explain async/await in Python with a simple example')">Async/await</button>
+      <button class="quick-btn" onclick="fillQ('Debug this Python code. Explain what is wrong, why it happens, and show the corrected code:\n\n# paste code here')">Debug code</button>
+      <button class="quick-btn" onclick="fillQ('Help me build a Python function that does this:\n\n')">Build a function</button>
+      <button class="quick-btn" onclick="fillQ('Explain this Python error and how to fix it:\n\n')">Explain an error</button>
+      <button class="quick-btn" onclick="fillQ('Review my Python code for readability, bugs, and beginner-friendly improvements:\n\n')">Review code</button>
+      <button class="quick-btn" onclick="fillQ('Give me a step-by-step plan to build a Python project for:\n\n')">Project plan</button>
+      <button class="quick-btn" onclick="fillQ('Explain this Python concept with a simple example:\n\n')">Explain concept</button>
     </div>
     <div class="ai-box">
-      <textarea id="q-input" placeholder="Ask your Python tutor anything... e.g. 'Why isn't my for loop working?' or 'How do I read a CSV file?'"></textarea>
-      <button class="btn-primary" onclick="askAI()"><i class="ti ti-send" aria-hidden="true"></i> Ask tutor ↗</button>
+      <div class="tutor-grid">
+        <div class="tutor-field">
+          <label for="tutor-mode">Tutor mode</label>
+          <select id="tutor-mode">
+            <option value="auto">Auto-detect</option>
+            <option value="debug">Debug my code</option>
+            <option value="build">Help me code something</option>
+            <option value="explain">Explain a concept or error</option>
+            <option value="review">Review/improve my code</option>
+          </select>
+        </div>
+        <div class="tutor-field">
+          <label for="skill-level">Skill level</label>
+          <select id="skill-level">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="q-input" placeholder="Paste your question, code, and any exact error message here. Example: My for loop only prints the last item. Here is my code..."></textarea>
+      <div class="ai-actions">
+        <button class="btn-primary" onclick="askAI()"><i class="ti ti-send" aria-hidden="true"></i> Get tutor help</button>
+        <button class="btn-secondary" onclick="copyTutorPrompt()">Copy prompt for ChatGPT</button>
+        <button class="btn-secondary" onclick="clearTutor()">Clear</button>
+      </div>
+      <div class="tutor-note">Tip: For best debugging help, include the goal, your code, the exact error message, and what you already tried.</div>
       <div class="ai-response" id="ai-out"></div>
     </div>
   </div>
@@ -561,40 +600,149 @@ function askTutor(q) {
   askAI();
 }
 
-async function askAI() {
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+}
+
+function codeBlock(code) {
+  return `<pre><code>${escapeHTML(code.trim())}</code></pre>`;
+}
+
+function detectIntent(q, selectedMode) {
+  const text = q.toLowerCase();
+  if (selectedMode !== 'auto') return selectedMode;
+  if (/traceback|syntaxerror|nameerror|typeerror|indexerror|keyerror|attributeerror|indentationerror|modulenotfounderror|filenotfounderror|not working|bug|debug|fix|error/.test(text)) return 'debug';
+  if (/review|improve|refactor|clean up|best practice/.test(text)) return 'review';
+  if (/build|create|make|write|function|script|app|project/.test(text)) return 'build';
+  return 'explain';
+}
+
+function extractPythonCode(q) {
+  const fenced = q.match(/```(?:python|py)?\s*([\s\S]*?)```/i);
+  if (fenced) return fenced[1].trim();
+  const lines = q.split('\n');
+  const codeLines = lines.filter(line => /^\s*(def |class |for |while |if |elif |else:|try:|except |import |from |print\(|[a-zA-Z_][\w_]*\s*=)/.test(line));
+  return codeLines.join('\n').trim();
+}
+
+function detectErrors(q) {
+  const patterns = ['SyntaxError','NameError','TypeError','IndexError','KeyError','AttributeError','IndentationError','ModuleNotFoundError','FileNotFoundError','ValueError','ZeroDivisionError'];
+  return patterns.filter(e => q.toLowerCase().includes(e.toLowerCase()));
+}
+
+function conceptExample(q) {
+  const text = q.toLowerCase();
+  if (text.includes('list') && text.includes('dict')) return codeBlock(`fruits = ['apple', 'banana', 'cherry']        # list: ordered items\nprofile = {'name': 'Tonie', 'role': 'learner'} # dict: labeled values\n\nprint(fruits[0])          # apple\nprint(profile['name'])    # Tonie`);
+  if (text.includes('oop') || text.includes('class')) return codeBlock(`class Dog:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return f'{self.name} says woof!'\n\npet = Dog('Milo')\nprint(pet.speak())`);
+  if (text.includes('csv')) return codeBlock(`import csv\n\nwith open('expenses.csv', newline='') as file:\n    reader = csv.DictReader(file)\n    for row in reader:\n        print(row['category'], row['amount'])`);
+  if (text.includes('api') || text.includes('request')) return codeBlock(`import requests\n\nurl = 'https://api.example.com/items'\nresponse = requests.get(url, timeout=10)\nresponse.raise_for_status()\ndata = response.json()\nprint(data)`);
+  if (text.includes('file')) return codeBlock(`with open('notes.txt', 'a') as file:\n    file.write('Learn Python\\n')\n\nwith open('notes.txt') as file:\n    print(file.read())`);
+  return codeBlock(`def solve_problem(input_value):\n    # 1. Validate the input\n    if input_value is None:\n        return None\n\n    # 2. Transform the data\n    result = input_value\n\n    # 3. Return the result\n    return result\n\nprint(solve_problem('hello'))`);
+}
+
+function buildTutorResponse(q, mode, level) {
+  const code = extractPythonCode(q);
+  const errors = detectErrors(q);
+  const hasCode = code.length > 0;
+  let html = '';
+
+  if (mode === 'debug') {
+    html += '<h3>Debugging guide</h3>';
+    html += '<ol><li><strong>Restate the goal:</strong> What should the code do?</li><li><strong>Find the failing line:</strong> Start at the first traceback line that points to your file.</li><li><strong>Check the data:</strong> Print the variable type and value right before the failure.</li><li><strong>Make one change at a time:</strong> Run again after each fix.</li></ol>';
+    if (errors.length) {
+      html += `<p><strong>I noticed:</strong> ${errors.map(escapeHTML).join(', ')}</p>`;
+      const fixes = {
+        SyntaxError: 'Look immediately before the marked line for a missing colon, quote, parenthesis, or bracket.',
+        NameError: 'A variable or function is being used before it exists, or the spelling/capitalization does not match.',
+        TypeError: 'A value has the wrong type for that operation. Use type(variable) to inspect it.',
+        IndexError: 'A list index is outside the valid range. Check len(your_list) before indexing.',
+        KeyError: 'A dictionary key does not exist. Print dict.keys() or use dict.get("key").',
+        AttributeError: 'The object does not have that method/property. Check type(object) first.',
+        IndentationError: 'Python blocks must line up consistently. Use spaces, usually 4 per level.',
+        ModuleNotFoundError: 'The package is not installed in the Python environment running the script.',
+        FileNotFoundError: 'Python cannot find the file at that path. Print the current folder with pathlib.Path.cwd().',
+        ValueError: 'The value is the right general type but invalid, often from int(), float(), or unpacking.',
+        ZeroDivisionError: 'The divisor is zero. Add a guard before dividing.'
+      };
+      html += '<ul>' + errors.map(e => `<li><strong>${e}:</strong> ${fixes[e]}</li>`).join('') + '</ul>';
+    }
+    if (hasCode) {
+      html += '<p><strong>Add this temporary debugging wrapper:</strong></p>';
+      html += codeBlock(`try:\n    # paste or call your code here\n    pass\nexcept Exception as error:\n    print(type(error).__name__)\n    print(error)`);
+      html += '<p><strong>Your code was detected.</strong> Check variable names, indentation, and the first line where the traceback points.</p>';
+    } else {
+      html += '<p>Paste your code plus the exact traceback for a more specific diagnosis.</p>';
+    }
+    html += '<p><strong>Next step:</strong> Run the smallest version of the code that still fails, then paste that version here.</p>';
+    return html;
+  }
+
+  if (mode === 'build') {
+    html += '<h3>Step-by-step build plan</h3>';
+    html += '<ol><li>Write the input and output in plain English.</li><li>Create one small function for the main task.</li><li>Test the function with simple examples.</li><li>Add error handling after the basic version works.</li><li>Refactor names so the code reads clearly.</li></ol>';
+    html += '<p><strong>Starter template:</strong></p>';
+    html += conceptExample(q);
+    html += '<p><strong>How to continue:</strong> Replace the placeholder logic with one small rule, run it, then add the next rule.</p>';
+    return html;
+  }
+
+  if (mode === 'review') {
+    html += '<h3>Code review checklist</h3>';
+    html += '<ul><li>Use clear names like <code>total_price</code> instead of <code>x</code>.</li><li>Move repeated code into a function.</li><li>Keep functions focused on one job.</li><li>Handle empty input, missing files, and invalid values.</li><li>Add 2–3 test examples at the bottom.</li></ul>';
+    if (hasCode) {
+      html += '<p><strong>Try this review pattern:</strong></p>';
+      html += codeBlock(`# Before changing behavior, add quick tests\nprint('Test 1:', your_function(sample_input))\nprint('Test 2:', your_function(edge_case_input))`);
+    } else {
+      html += '<p>Paste the code you want reviewed and I will guide you through what to improve.</p>';
+    }
+    return html;
+  }
+
+  html += '<h3>Concept explanation</h3>';
+  html += `<p>For a ${escapeHTML(level)} learner, start with the simplest working example, then change one piece at a time.</p>`;
+  html += conceptExample(q);
+  html += '<ol><li>Read the code from top to bottom.</li><li>Predict the output before running it.</li><li>Run it.</li><li>Change one value and run it again.</li></ol>';
+  html += '<p><strong>Next step:</strong> Ask “why does line X do Y?” and include the line number.</p>';
+  return html;
+}
+
+function askAI() {
   const q = document.getElementById('q-input').value.trim();
   if (!q) return;
   const out = document.getElementById('ai-out');
+  const mode = detectIntent(q, document.getElementById('tutor-mode').value);
+  const level = document.getElementById('skill-level').value;
   out.className = 'ai-response loading';
-  out.textContent = 'Thinking...';
+  out.textContent = 'Preparing guidance...';
+  setTimeout(() => {
+    out.className = 'ai-response';
+    out.innerHTML = buildTutorResponse(q, mode, level);
+  }, 180);
+}
 
+function buildExternalPrompt() {
+  const q = document.getElementById('q-input').value.trim();
+  const level = document.getElementById('skill-level').value;
+  return `Act as a friendly Python coding tutor for a ${level} learner. Help me understand, not just copy code.\n\nUse this format:\n1. What is likely happening\n2. Why it happens\n3. Step-by-step fix or build plan\n4. Corrected or starter Python code\n5. One next step\n\nMy question/code/error:\n${q}`;
+}
+
+async function copyTutorPrompt() {
+  const prompt = buildExternalPrompt();
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        system: `You are a friendly, hands-on Python tutor for a beginner who wants to learn by building real projects. 
-Rules:
-- Always teach by doing. Give concrete code examples.
-- Explain WHY, not just WHAT.
-- Break every answer into clear steps, numbered when appropriate.
-- Use code blocks with triple backticks and python tag.
-- Keep explanations tight. Beginner-friendly but never condescending.
-- If asked to walk through a project, give a full step-by-step build with working code.
-- End with one "next step" suggestion to keep momentum.`,
-        messages: [{ role: 'user', content: q }]
-      })
-    });
-    const data = await res.json();
-    const text = data.content?.find(b => b.type === 'text')?.text || 'No response.';
+    await navigator.clipboard.writeText(prompt);
+    const out = document.getElementById('ai-out');
     out.className = 'ai-response';
-    out.textContent = text;
-  } catch(e) {
+    out.innerHTML = '<h3>Prompt copied</h3><p>Paste it into ChatGPT or your approved internal AI tool for a fuller AI response.</p>';
+  } catch (e) {
+    const out = document.getElementById('ai-out');
     out.className = 'ai-response';
-    out.textContent = 'Could not reach the tutor right now. Please try again.';
+    out.textContent = prompt;
   }
+}
+
+function clearTutor() {
+  document.getElementById('q-input').value = '';
+  document.getElementById('ai-out').innerHTML = '';
 }
 
 buildChecklist();
