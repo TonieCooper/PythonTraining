@@ -162,6 +162,40 @@
   .check-label { font-size: 14px; font-weight: 700; }
   .check-item.done .check-label { text-decoration: line-through; color: var(--text-secondary); }
   @media (max-width: 820px) { .hero-grid, .phase-body.show, .checklist { grid-template-columns: 1fr; } .hero { padding: 24px; } .content { padding: 18px; } .course-card { grid-template-columns: 1fr; } }
+
+  .lesson-launch-note { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); background: linear-gradient(135deg, var(--accent-soft), transparent); color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+  .lesson-modal { position: fixed; inset: 0; z-index: 100; display: none; }
+  .lesson-modal.show { display: block; }
+  .lesson-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.58); backdrop-filter: blur(8px); }
+  .lesson-panel { position: relative; width: min(1120px, calc(100vw - 28px)); max-height: calc(100vh - 28px); margin: 14px auto; overflow: hidden; border: 1px solid var(--border); border-radius: 28px; background: var(--surface-solid); box-shadow: var(--shadow); display: grid; grid-template-rows: auto 1fr; }
+  .lesson-top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; padding: 22px 24px; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, rgba(29,158,117,.16), transparent 55%); }
+  .lesson-eyebrow { font-size: 12px; color: var(--accent); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+  .lesson-top h2 { font-size: clamp(22px, 3vw, 34px); margin: 0 0 8px; }
+  .lesson-top p { color: var(--text-secondary); max-width: 780px; line-height: 1.6; font-size: 14px; }
+  .lesson-close { border: 1px solid var(--border); background: var(--surface); color: var(--text-primary); border-radius: 999px; width: 40px; height: 40px; cursor: pointer; font-size: 22px; }
+  .lesson-body { overflow: auto; padding: 20px 24px 26px; }
+  .lesson-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; position: sticky; top: 0; z-index: 5; padding: 8px 0; background: var(--surface-solid); }
+  .lesson-tab { border:1px solid var(--border); border-radius:999px; background:var(--surface); color:var(--text-secondary); padding:9px 13px; cursor:pointer; font-weight:700; font-size:13px; }
+  .lesson-tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+  .lesson-view { display:none; }
+  .lesson-view.active { display:block; }
+  .lesson-grid { display:grid; grid-template-columns: 1.05fr .95fr; gap:18px; }
+  .lesson-card { border:1px solid var(--border); border-radius: var(--radius-lg); padding:18px; background: var(--surface); box-shadow: var(--shadow-soft); }
+  .lesson-card h3 { margin: 0 0 10px; font-size: 18px; }
+  .lesson-card p, .lesson-card li { color: var(--text-secondary); line-height: 1.65; font-size:14px; }
+  .lesson-card ol, .lesson-card ul { padding-left: 20px; }
+  .mini-check { display:flex; align-items:flex-start; gap:10px; margin:10px 0; padding:10px; border:1px solid var(--border); border-radius:12px; background:var(--surface-muted); }
+  .mini-check input { margin-top:3px; accent-color: var(--accent); }
+  .code-lab textarea { width:100%; min-height:210px; border:1px solid var(--border); background:var(--page-bg); color:var(--text-primary); border-radius:16px; padding:14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:13px; resize:vertical; }
+  .code-output { min-height: 86px; white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:13px; background: var(--page-bg); color: var(--text-primary); border:1px solid var(--border); border-radius:16px; padding:14px; margin-top:10px; }
+  .lesson-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .danger-btn { border:1px solid rgba(239,68,68,.5); color:#ef4444; background:transparent; border-radius: var(--radius-md); padding:9px 13px; cursor:pointer; font-weight:700; }
+  .help-box { border-left: 4px solid var(--accent); background: var(--surface-muted); border-radius: 14px; padding: 14px; color: var(--text-secondary); line-height:1.65; margin-top:12px; }
+  .give-up-panel { display:none; margin-top:14px; }
+  .give-up-panel.show { display:block; }
+  .solution-code { max-height: 430px; overflow:auto; background:#07111f; color:#e8f1ff; border-radius:16px; padding:16px; font-size:13px; line-height:1.55; }
+  @media (max-width: 860px) { .lesson-grid { grid-template-columns: 1fr; } .lesson-top { padding:18px; } .lesson-body { padding:16px; } }
+
 </style>
 </head>
 <body>
@@ -195,6 +229,7 @@
 
   <!-- ROADMAP -->
   <div id="tab-roadmap" class="section active">
+    <div class="lesson-launch-note"><strong>New:</strong> each project now opens as a guided in-page lesson with reading, practice checks, build instructions, stuck help, and a full revealable solution.</div>
 
     <div class="phase-card" onclick="togglePhase(this)">
       <div class="phase-header">
@@ -211,7 +246,7 @@
           <div class="project-text">
             <div class="project-name">Project 1 — CLI calculator</div>
             <div class="project-desc">Variables, operators, input(), if/elif/else, while loops. Build a reusable calculator that runs in the terminal.</div>
-            <button class="project-btn" onclick="askTutor('Walk me through building a CLI calculator in Python step by step. I am a complete beginner.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(0)">Open lesson →</button>
           </div>
         </div>
         <div class="project-item">
@@ -219,7 +254,7 @@
           <div class="project-text">
             <div class="project-name">Project 2 — Number guessing game</div>
             <div class="project-desc">Random module, for loops, functions, return values. User guesses a secret number with hints.</div>
-            <button class="project-btn" onclick="askTutor('Help me build a number guessing game in Python. Teach me step by step: random module, loops, and functions.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(1)">Open lesson →</button>
           </div>
         </div>
         <div class="project-item">
@@ -227,7 +262,7 @@
           <div class="project-text">
             <div class="project-name">Project 3 — To-do list (file storage)</div>
             <div class="project-desc">Lists, dictionaries, file I/O (reading/writing txt). Data persists between runs.</div>
-            <button class="project-btn" onclick="askTutor('Teach me to build a Python CLI to-do list app that saves data to a text file. Cover lists, dicts, and file I/O.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(2)">Open lesson →</button>
           </div>
         </div>
         <div class="project-item">
@@ -235,7 +270,7 @@
           <div class="project-text">
             <div class="project-name">Project 4 — Password generator</div>
             <div class="project-desc">String manipulation, random.choice(), list comprehensions, modules. Generates secure passwords by user criteria.</div>
-            <button class="project-btn" onclick="askTutor('Help me build a Python password generator. Teach me string methods, random module, and list comprehensions step by step.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(3)">Open lesson →</button>
           </div>
         </div>
       </div>
@@ -256,7 +291,7 @@
           <div class="project-text">
             <div class="project-name">Project 5 — Flashcard quiz app</div>
             <div class="project-desc">OOP: classes, __init__, methods, inheritance. Build a Flashcard and Deck class with a quiz loop.</div>
-            <button class="project-btn" onclick="askTutor('Teach me OOP in Python by building a flashcard quiz app. Start from class basics and build up to inheritance.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(4)">Open lesson →</button>
           </div>
         </div>
         <div class="project-item">
@@ -264,7 +299,7 @@
           <div class="project-text">
             <div class="project-name">Project 6 — Weather CLI (live API)</div>
             <div class="project-desc">HTTP requests, JSON parsing, environment variables, error handling. Fetch real weather with OpenWeatherMap.</div>
-            <button class="project-btn" onclick="askTutor('Help me build a Python weather app using the OpenWeatherMap API. Teach me requests, JSON parsing, and error handling step by step.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(5)">Open lesson →</button>
           </div>
         </div>
         <div class="project-item">
@@ -272,7 +307,7 @@
           <div class="project-text">
             <div class="project-name">Project 7 — CSV expense tracker</div>
             <div class="project-desc">csv module, pandas basics, data aggregation, matplotlib charts. Track and visualize monthly spending.</div>
-            <button class="project-btn" onclick="askTutor('Help me build a Python expense tracker that reads CSV files and charts spending using pandas and matplotlib. Step by step.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(6)">Open lesson →</button>
           </div>
         </div>
         <div class="project-item">
@@ -280,7 +315,7 @@
           <div class="project-text">
             <div class="project-name">Project 8 — Web scraper</div>
             <div class="project-desc">BeautifulSoup, requests, CSS selectors, saving to CSV. Scrape product prices or news headlines.</div>
-            <button class="project-btn" onclick="askTutor('Teach me Python web scraping from scratch using BeautifulSoup and requests. Help me build a scraper that saves results to CSV.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(7)">Open lesson →</button>
           </div>
         </div>
       </div>
@@ -301,7 +336,7 @@
           <div class="project-text">
             <div class="project-name">Project 9 — REST API with Flask</div>
             <div class="project-desc">Flask routes, SQLite, CRUD operations, JSON responses. Build a bookmarks or notes REST API.</div>
-            <button class="project-btn" onclick="askTutor('Help me build a REST API with Flask and SQLite in Python. Cover routing, CRUD operations, and JSON responses step by step.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(8)">Open lesson →</button>
           </div>
         </div>
         <div class="project-item">
@@ -309,7 +344,7 @@
           <div class="project-text">
             <div class="project-name">Project 10 — Browser automation bot</div>
             <div class="project-desc">Selenium, WebDriver, CSS/XPath selectors, waits. Automate a repetitive web task end-to-end.</div>
-            <button class="project-btn" onclick="askTutor('Teach me Python browser automation with Selenium. Help me build a bot that automates a real web task step by step.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(9)">Open lesson →</button>
           </div>
         </div>
         <div class="project-item">
@@ -317,7 +352,7 @@
           <div class="project-text">
             <div class="project-name">Project 11 — Automated email sender</div>
             <div class="project-desc">smtplib, email.mime, scheduling with schedule library. Send automated digest or birthday emails.</div>
-            <button class="project-btn" onclick="askTutor('Help me build a Python automated email sender using smtplib. Walk me through MIME messages, templates, and scheduling.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(10)">Open lesson →</button>
           </div>
         </div>
         <div class="project-item">
@@ -325,7 +360,7 @@
           <div class="project-text">
             <div class="project-name">Project 12 — Data dashboard (Streamlit)</div>
             <div class="project-desc">Streamlit, pandas, plotly, file upload. Interactive data dashboard deployable in minutes.</div>
-            <button class="project-btn" onclick="askTutor('Help me build an interactive data dashboard with Streamlit and plotly in Python. Walk me through it step by step from scratch.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(11)">Open lesson →</button>
           </div>
         </div>
       </div>
@@ -346,7 +381,7 @@
           <div class="project-text">
             <div class="project-name">Project 13 — Async web crawler</div>
             <div class="project-desc">asyncio, aiohttp, concurrency. Crawl multiple URLs simultaneously — massively faster than sync.</div>
-            <button class="project-btn" onclick="askTutor('Teach me async Python (asyncio + aiohttp) by building an async web crawler. Explain concurrency concepts and walk me through code.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(12)">Open lesson →</button>
           </div>
         </div>
         <div class="project-item">
@@ -354,7 +389,7 @@
           <div class="project-text">
             <div class="project-name">Project 14 — ML price predictor</div>
             <div class="project-desc">scikit-learn, feature engineering, train/test split, model evaluation. Predict house or stock prices.</div>
-            <button class="project-btn" onclick="askTutor('Help me build a machine learning price predictor in Python using scikit-learn. Teach me the full ML workflow step by step.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(13)">Open lesson →</button>
           </div>
         </div>
         <div class="project-item">
@@ -362,7 +397,7 @@
           <div class="project-text">
             <div class="project-name">Project 15 — AI chatbot with LangChain</div>
             <div class="project-desc">LangChain, OpenAI API, memory chains, prompt templates. Build a context-aware chatbot agent.</div>
-            <button class="project-btn" onclick="askTutor('Help me build an AI chatbot using LangChain and Python. Teach me chains, memory, and prompt templates step by step.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(14)">Open lesson →</button>
           </div>
         </div>
         <div class="project-item">
@@ -370,7 +405,7 @@
           <div class="project-text">
             <div class="project-name">Project 16 — Publish a Python package</div>
             <div class="project-desc">pyproject.toml, setuptools, PyPI, unit tests with pytest, CI/CD. Package your own utility library.</div>
-            <button class="project-btn" onclick="askTutor('Teach me how to create and publish a Python package to PyPI. Walk me through pyproject.toml, pytest, and the full publish flow.')">Start this project ↗</button>
+            <button class="project-btn" onclick="openProject(15)">Open lesson →</button>
           </div>
         </div>
       </div>
@@ -507,6 +542,35 @@
   </div>
 </div>
 
+
+<div class="lesson-modal" id="lesson-modal" aria-modal="true" role="dialog" aria-labelledby="lesson-title">
+  <div class="lesson-backdrop" onclick="closeProject()"></div>
+  <div class="lesson-panel">
+    <div class="lesson-top">
+      <div>
+        <div class="lesson-eyebrow" id="lesson-phase">Project lesson</div>
+        <h2 id="lesson-title">Project title</h2>
+        <p id="lesson-summary"></p>
+      </div>
+      <button class="lesson-close" onclick="closeProject()" aria-label="Close lesson">×</button>
+    </div>
+    <div class="lesson-body">
+      <div class="lesson-tabs">
+        <button class="lesson-tab active" onclick="switchLessonView('read', this)">1. Learn</button>
+        <button class="lesson-tab" onclick="switchLessonView('practice', this)">2. Practice</button>
+        <button class="lesson-tab" onclick="switchLessonView('build', this)">3. Build</button>
+        <button class="lesson-tab" onclick="switchLessonView('help', this)">Stuck?</button>
+        <button class="lesson-tab" onclick="switchLessonView('solution', this)">Give up?</button>
+      </div>
+      <div id="lesson-read" class="lesson-view active"></div>
+      <div id="lesson-practice" class="lesson-view"></div>
+      <div id="lesson-build" class="lesson-view"></div>
+      <div id="lesson-help" class="lesson-view"></div>
+      <div id="lesson-solution" class="lesson-view"></div>
+    </div>
+  </div>
+</div>
+
 <script>
 const projects = [
   "CLI calculator","Number guessing game","To-do list (file storage)","Password generator",
@@ -515,6 +579,75 @@ const projects = [
   "Async web crawler","ML price predictor","AI chatbot with LangChain","Publish a Python package"
 ];
 
+
+const projectLessons = projects.map((name, index) => {
+  const topics = [
+    ['input(), numbers, if/elif/else, while loops', 'Build a terminal calculator that repeats until the learner quits.', `def add(a, b): return a + b\ndef subtract(a, b): return a - b\ndef multiply(a, b): return a * b\ndef divide(a, b):\n    if b == 0:\n        return 'Cannot divide by zero'\n    return a / b\n\nwhile True:\n    op = input('Choose +, -, *, / or q: ')\n    if op == 'q':\n        print('Goodbye!')\n        break\n    first = float(input('First number: '))\n    second = float(input('Second number: '))\n    if op == '+': print(add(first, second))\n    elif op == '-': print(subtract(first, second))\n    elif op == '*': print(multiply(first, second))\n    elif op == '/': print(divide(first, second))\n    else: print('Unknown operator')`],
+    ['random, loops, functions, comparison logic', 'Create a number guessing game with hints and limited attempts.', `import random\n\ndef play_game():\n    secret = random.randint(1, 100)\n    attempts = 0\n    while attempts < 7:\n        guess = int(input('Guess 1-100: '))\n        attempts += 1\n        if guess == secret:\n            print(f'Correct in {attempts} tries!')\n            return\n        elif guess < secret:\n            print('Too low')\n        else:\n            print('Too high')\n    print(f'Out of tries. The number was {secret}.')\n\nplay_game()`],
+    ['lists, dictionaries, file reading/writing', 'Make a to-do list that saves tasks between runs.', `import json\nfrom pathlib import Path\n\nFILE = Path('todos.json')\n\ndef load_tasks():\n    if FILE.exists():\n        return json.loads(FILE.read_text())\n    return []\n\ndef save_tasks(tasks):\n    FILE.write_text(json.dumps(tasks, indent=2))\n\ntasks = load_tasks()\nwhile True:\n    choice = input('(a)dd, (l)ist, (d)one, (q)uit: ')\n    if choice == 'a':\n        tasks.append({'text': input('Task: '), 'done': False})\n        save_tasks(tasks)\n    elif choice == 'l':\n        for i, task in enumerate(tasks, 1):\n            mark = '✓' if task['done'] else ' ' \n            print(f'{i}. [{mark}] {task["text"]}')\n    elif choice == 'd':\n        number = int(input('Task number: ')) - 1\n        tasks[number]['done'] = True\n        save_tasks(tasks)\n    elif choice == 'q':\n        break`],
+    ['strings, random.choice(), lists, validation', 'Generate passwords based on length and character choices.', `import random\nimport string\n\ndef make_password(length, use_symbols=True):\n    chars = string.ascii_letters + string.digits\n    if use_symbols:\n        chars += string.punctuation\n    password = ''.join(random.choice(chars) for _ in range(length))\n    return password\n\nlength = int(input('Password length: '))\nsymbols = input('Use symbols? y/n: ').lower() == 'y'\nprint(make_password(length, symbols))`],
+    ['classes, __init__, methods, object state', 'Use OOP to create flashcards, decks, and a quiz loop.', `class Flashcard:\n    def __init__(self, question, answer):\n        self.question = question\n        self.answer = answer\n\nclass Deck:\n    def __init__(self):\n        self.cards = []\n\n    def add_card(self, question, answer):\n        self.cards.append(Flashcard(question, answer))\n\n    def quiz(self):\n        score = 0\n        for card in self.cards:\n            guess = input(card.question + ' ')\n            if guess.lower() == card.answer.lower():\n                score += 1\n                print('Correct!')\n            else:\n                print('Answer:', card.answer)\n        print(f'Score: {score}/{len(self.cards)}')\n\ndeck = Deck()\ndeck.add_card('What keyword defines a function?', 'def')\ndeck.add_card('What type stores key/value pairs?', 'dict')\ndeck.quiz()`],
+    ['APIs, requests, JSON, error handling', 'Fetch weather data from an API and display useful fields.', `import requests\n\nAPI_KEY = 'paste_your_key_here'\ncity = input('City: ')\nurl = 'https://api.openweathermap.org/data/2.5/weather'\nparams = {'q': city, 'appid': API_KEY, 'units': 'imperial'}\n\ntry:\n    response = requests.get(url, params=params, timeout=10)\n    response.raise_for_status()\n    data = response.json()\n    temp = data['main']['temp']\n    desc = data['weather'][0]['description']\n    print(f'{city}: {temp}°F, {desc}')\nexcept requests.RequestException as error:\n    print('Network/API problem:', error)\nexcept KeyError:\n    print('Unexpected API response. Check your city or API key.')`],
+    ['csv, pandas basics, grouping, charts', 'Read expenses from CSV and summarize spending by category.', `import csv\nfrom collections import defaultdict\n\ntotals = defaultdict(float)\nwith open('expenses.csv', newline='') as file:\n    reader = csv.DictReader(file)\n    for row in reader:\n        totals[row['category']] += float(row['amount'])\n\nprint('Spending by category')\nfor category, amount in sorted(totals.items()):\n    print(f'{category}: ${amount:.2f}')`],
+    ['requests, BeautifulSoup, selectors, CSV output', 'Scrape page data and save it into a CSV file.', `import csv\nimport requests\nfrom bs4 import BeautifulSoup\n\nurl = 'https://example.com'\nhtml = requests.get(url, timeout=10).text\nsoup = BeautifulSoup(html, 'html.parser')\nheadings = [h.get_text(strip=True) for h in soup.select('h1, h2')]\n\nwith open('headings.csv', 'w', newline='') as file:\n    writer = csv.writer(file)\n    writer.writerow(['heading'])\n    for heading in headings:\n        writer.writerow([heading])\n\nprint(f'Saved {len(headings)} headings')`],
+    ['Flask routes, SQLite, CRUD, JSON', 'Build a small REST API with create/read/update/delete endpoints.', `from flask import Flask, request, jsonify\n\napp = Flask(__name__)\nnotes = []\n\n@app.get('/notes')\ndef list_notes():\n    return jsonify(notes)\n\n@app.post('/notes')\ndef create_note():\n    data = request.get_json()\n    note = {'id': len(notes) + 1, 'text': data['text']}\n    notes.append(note)\n    return jsonify(note), 201\n\n@app.delete('/notes/<int:note_id>')\ndef delete_note(note_id):\n    global notes\n    notes = [n for n in notes if n['id'] != note_id]\n    return '', 204\n\napp.run(debug=True)`],
+    ['Selenium, WebDriver, selectors, waits', 'Automate a repeatable browser task safely.', `from selenium import webdriver\nfrom selenium.webdriver.common.by import By\nfrom selenium.webdriver.common.keys import Keys\nfrom selenium.webdriver.support.ui import WebDriverWait\nfrom selenium.webdriver.support import expected_conditions as EC\n\ndriver = webdriver.Chrome()\nwait = WebDriverWait(driver, 10)\ntry:\n    driver.get('https://www.python.org')\n    search = wait.until(EC.presence_of_element_located((By.NAME, 'q')))\n    search.send_keys('beginner tutorial')\n    search.send_keys(Keys.RETURN)\n    first = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, '.list-recent-events li a')))\n    print(first.text)\nfinally:\n    driver.quit()`],
+    ['smtplib, MIME messages, templates', 'Send an email from Python using environment variables.', `import os\nimport smtplib\nfrom email.message import EmailMessage\n\nmessage = EmailMessage()\nmessage['Subject'] = 'Python automation test'\nmessage['From'] = os.environ['EMAIL_USER']\nmessage['To'] = 'recipient@example.com'\nmessage.set_content('Hello from Python!')\n\nwith smtplib.SMTP_SSL('smtp.gmail.com', 465) as server:\n    server.login(os.environ['EMAIL_USER'], os.environ['EMAIL_PASSWORD'])\n    server.send_message(message)\n\nprint('Email sent')`],
+    ['Streamlit, pandas, charts, file upload', 'Create a simple interactive dashboard from uploaded data.', `import streamlit as st\nimport pandas as pd\n\nst.title('Expense Dashboard')\nfile = st.file_uploader('Upload CSV', type='csv')\n\nif file:\n    df = pd.read_csv(file)\n    st.dataframe(df)\n    category_totals = df.groupby('category')['amount'].sum()\n    st.bar_chart(category_totals)\nelse:\n    st.info('Upload a CSV with category and amount columns.')`],
+    ['asyncio, aiohttp, concurrent tasks', 'Fetch many URLs concurrently instead of one at a time.', `import asyncio\nimport aiohttp\n\nasync def fetch(session, url):\n    async with session.get(url) as response:\n        text = await response.text()\n        return url, len(text)\n\nasync def main():\n    urls = ['https://example.com', 'https://www.python.org']\n    async with aiohttp.ClientSession() as session:\n        tasks = [fetch(session, url) for url in urls]\n        results = await asyncio.gather(*tasks)\n        for url, length in results:\n            print(url, length)\n\nasyncio.run(main())`],
+    ['scikit-learn, features, train/test split, evaluation', 'Train a simple model and measure prediction error.', `import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error\n\ndf = pd.read_csv('houses.csv')\nX = df[['size_sqft', 'bedrooms', 'bathrooms']]\ny = df['price']\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=.2, random_state=42)\nmodel = LinearRegression()\nmodel.fit(X_train, y_train)\npredictions = model.predict(X_test)\nprint('MAE:', mean_absolute_error(y_test, predictions))`],
+    ['prompts, memory, functions, chat loops', 'Build a simple chatbot structure you can connect to an AI API later.', `def get_reply(message, history):\n    if 'hello' in message.lower():\n        return 'Hi! What Python topic are you working on?'\n    if 'loop' in message.lower():\n        return 'A loop repeats code. Try for item in items: print(item)'\n    return 'Tell me your goal, your code, and the exact error.'\n\nhistory = []\nwhile True:\n    user = input('You: ')\n    if user.lower() == 'quit':\n        break\n    reply = get_reply(user, history)\n    history.append({'user': user, 'assistant': reply})\n    print('Bot:', reply)`],
+    ['pyproject.toml, package structure, pytest', 'Package a small utility library and prepare it for publishing.', `# folder structure:\n# mytool/\n#   pyproject.toml\n#   src/mytool/__init__.py\n#   src/mytool/text.py\n\n# src/mytool/text.py\ndef slugify(text):\n    return text.lower().strip().replace(' ', '-')\n\n# src/mytool/__init__.py\nfrom .text import slugify\n\n# pyproject.toml\n# [project]\n# name = "mytool"\n# version = "0.1.0"\n# dependencies = []`]
+  ];
+  const [skills, summary, solution] = topics[index];
+  return { name, index, phase: `Project ${index + 1}`, skills, summary, solution };
+});
+let currentProjectIndex = 0;
+function openProject(index) {
+  currentProjectIndex = index;
+  const p = projectLessons[index];
+  document.getElementById('lesson-phase').textContent = `${p.phase} · Guided lesson`;
+  document.getElementById('lesson-title').textContent = p.name;
+  document.getElementById('lesson-summary').textContent = p.summary + ' You will learn the concepts first, practice the core idea, then build the full project.';
+  renderLesson(p);
+  document.getElementById('lesson-modal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeProject() { document.getElementById('lesson-modal').classList.remove('show'); document.body.style.overflow = ''; }
+function switchLessonView(name, btn) {
+  document.querySelectorAll('.lesson-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.lesson-view').forEach(v => v.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('lesson-' + name).classList.add('active');
+}
+function renderLesson(p) {
+  const checks = ['I understand the goal of this project','I can name the main Python concepts','I can explain the input, processing, and output','I am ready to build a small version first'];
+  document.getElementById('lesson-read').innerHTML = `<div class="lesson-grid"><div class="lesson-card"><h3>Reading: what you are learning</h3><p><strong>Main skills:</strong> ${escapeHTML(p.skills)}.</p><p>This project should be built in layers. First make the smallest version that works. Then add validation, repeated use, cleaner functions, and better messages.</p><ol><li><strong>Input:</strong> What information does the user or file provide?</li><li><strong>Process:</strong> What decisions, loops, functions, or objects transform that information?</li><li><strong>Output:</strong> What should the user see or what file/data should be created?</li></ol></div><div class="lesson-card"><h3>Before coding</h3>${checks.map((c,i)=>`<label class="mini-check"><input type="checkbox" onchange="saveLessonCheck(${p.index}, ${i}, this.checked)"><span>${c}</span></label>`).join('')}<div class="help-box">Read this once, then go to Practice. You do not need to memorize everything; the goal is to recognize the moving parts.</div></div></div>`;
+  document.getElementById('lesson-practice').innerHTML = `<div class="lesson-grid"><div class="lesson-card"><h3>Interactive mini practice</h3><p>Answer these in your own words before building:</p><ol><li>What variable names will make the code easy to read?</li><li>What is the first tiny version you can run?</li><li>What could go wrong, and how should the program respond?</li></ol><div class="code-lab"><textarea id="practice-notes" placeholder="Write your plan here. Example: I need a variable for the user's choice, a loop to repeat, and a function to handle one calculation."></textarea></div><div class="lesson-actions"><button class="btn-primary" onclick="savePracticeNotes()">Save notes</button><button class="btn-secondary" onclick="givePracticeHint()">Give me a hint</button></div><div id="practice-hint" class="help-box" style="display:none"></div></div><div class="lesson-card"><h3>Concept check</h3><p>Use this small pattern as your guide:</p>${codeBlock('1. Get input\n2. Store it in clear variables\n3. Use if/loops/functions/classes as needed\n4. Print or save the result\n5. Test with normal and weird inputs')}</div></div>`;
+  document.getElementById('lesson-build').innerHTML = `<div class="lesson-grid"><div class="lesson-card"><h3>Build instructions</h3><ol><li>Create a new Python file named <code>${p.name.toLowerCase().replaceAll(' ', '_').replaceAll('—','').replaceAll('(','').replaceAll(')','')}.py</code>.</li><li>Write a comment at the top describing the goal.</li><li>Build the simplest working version first.</li><li>Run it after every 5–10 lines of code.</li><li>Add one improvement: validation, functions, saving data, or clearer output.</li></ol><div class="lesson-actions"><button class="btn-primary" onclick="markProjectComplete(${p.index})">Mark project complete</button><button class="btn-secondary" onclick="openBuildHelp()">I'm stuck on a step</button></div></div><div class="lesson-card code-lab"><h3>Your scratchpad</h3><textarea id="project-scratch" placeholder="Paste your code or error here. Then use the Stuck? tab for guided help."></textarea><div id="scratch-output" class="code-output">This page does not execute Python, but it helps you plan, debug, and request guided help.</div></div></div>`;
+  document.getElementById('lesson-help').innerHTML = `<div class="lesson-card"><h3>Stuck helper</h3><p>Choose what is happening and the tutor will guide you without giving away the full answer first.</p><div class="lesson-actions"><button class="btn-secondary" onclick="showStuckHelp('start')">I don't know how to start</button><button class="btn-secondary" onclick="showStuckHelp('error')">I have an error</button><button class="btn-secondary" onclick="showStuckHelp('logic')">My code runs but is wrong</button><button class="btn-secondary" onclick="sendProjectToTutor()">Send this to AI Tutor tab</button></div><div id="stuck-answer" class="help-box">Pick one option above.</div></div>`;
+  document.getElementById('lesson-solution').innerHTML = `<div class="lesson-card"><h3>Give up?</h3><p>Try the Learn, Practice, Build, and Stuck tabs first. When you reveal the solution, read the explanation line by line and then rebuild it from memory.</p><button class="danger-btn" onclick="revealSolution()">Give up — show the full code</button><div id="solution-panel" class="give-up-panel"><h3>Complete code</h3><pre class="solution-code"><code>${escapeHTML(p.solution)}</code></pre><h3>How it works</h3><ol><li>It imports any tools needed for the project.</li><li>It creates clear variables or functions for the main behavior.</li><li>It handles the main user flow from input to result.</li><li>It includes at least one safety check or clean structure so the project is easier to extend.</li><li>Your next task is to type it yourself, run it, then change one feature.</li></ol></div></div>`;
+  loadLessonChecks(p.index);
+}
+function saveLessonCheck(projectIndex, checkIndex, checked) {
+  const key = 'lesson_checks_' + projectIndex;
+  const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  saved[checkIndex] = checked;
+  localStorage.setItem(key, JSON.stringify(saved));
+}
+function loadLessonChecks(projectIndex) {
+  setTimeout(() => {
+    const saved = JSON.parse(localStorage.getItem('lesson_checks_' + projectIndex) || '{}');
+    document.querySelectorAll('#lesson-read .mini-check input').forEach((cb, i) => cb.checked = !!saved[i]);
+  }, 0);
+}
+function savePracticeNotes() { localStorage.setItem('practice_notes_' + currentProjectIndex, document.getElementById('practice-notes').value); document.getElementById('practice-hint').style.display='block'; document.getElementById('practice-hint').textContent='Saved. Now build the smallest version that can run, even if it only prints placeholder text.'; }
+function givePracticeHint() { const p = projectLessons[currentProjectIndex]; const box=document.getElementById('practice-hint'); box.style.display='block'; box.innerHTML=`Hint for <strong>${escapeHTML(p.name)}</strong>: write the main flow as comments first, then replace one comment at a time with Python code. Focus on ${escapeHTML(p.skills.split(',')[0])} first.`; }
+function openBuildHelp() { document.querySelectorAll('.lesson-tab')[3].click(); showStuckHelp('start'); }
+function showStuckHelp(type) { const p=projectLessons[currentProjectIndex]; const answers={start:`Start with comments only:<br><br><code># get input<br># process it<br># show result</code><br><br>Then turn the first comment into one working line of Python. For this project, focus on: ${escapeHTML(p.skills)}.`,error:'Copy the exact traceback. Read from the bottom upward. The last line names the error; the line above usually points to the code to inspect. Check spelling, indentation, types, and missing files/API keys first.',logic:'Add print statements before and after the line that changes your data. Compare what you expected with what Python actually stored. Then test with one simple input.'}; document.getElementById('stuck-answer').innerHTML=answers[type]; }
+function sendProjectToTutor() { const p=projectLessons[currentProjectIndex]; const scratch=document.getElementById('project-scratch')?.value || ''; closeProject(); switchTab('tutor', document.querySelector('.tab[onclick="switchTab(\'tutor\', this)"]') || document.querySelector('.tab[onclick*="tutor"]')); document.getElementById('q-input').value = `I am working on ${p.name}. Goal: ${p.summary}\nSkills: ${p.skills}\nHere is where I am stuck:\n${scratch}`; document.getElementById('q-input').focus(); }
+function markProjectComplete(index) { const cb=document.getElementById('ck'+index); if (cb) { cb.checked=true; toggleCheck(index, cb); } alert('Nice work — project marked complete.'); }
+function revealSolution() { document.getElementById('solution-panel').classList.add('show'); }
 
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
@@ -588,14 +721,15 @@ function togglePhase(card) {
 
 function fillQ(q) {
   document.getElementById('q-input').value = q;
-  document.querySelector('.tab[onclick="switchTab(\'tutor\')"]').click();
+  switchTab('tutor', document.querySelector('.tab[onclick*="tutor"]'));
 }
 
 function askTutor(q) {
   document.getElementById('q-input').value = q;
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelector('.tab[onclick="switchTab(\'tutor\')"]').classList.add('active');
+  const tutorTab = document.querySelector('.tab[onclick*="tutor"]');
+  if (tutorTab) tutorTab.classList.add('active');
   document.getElementById('tab-tutor').classList.add('active');
   askAI();
 }
