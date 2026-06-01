@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Python Learning Path</title>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
 <style>
   :root {
     color-scheme: light;
@@ -188,6 +189,12 @@
   .mini-check input { margin-top:3px; accent-color: var(--accent); }
   .code-lab textarea { width:100%; min-height:210px; border:1px solid var(--border); background:var(--page-bg); color:var(--text-primary); border-radius:16px; padding:14px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:13px; resize:vertical; }
   .code-output { min-height: 86px; white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:13px; background: var(--page-bg); color: var(--text-primary); border:1px solid var(--border); border-radius:16px; padding:14px; margin-top:10px; }
+  .runner-toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+  .runner-status { font-size:12px; color:var(--text-secondary); }
+  .stdin-box { min-height:78px !important; margin-top:10px; }
+  .runner-label { display:block; font-size:12px; color:var(--text-secondary); margin-top:12px; margin-bottom:6px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+  .code-output.error { border-color: rgba(220, 38, 38, .45); color:#fecaca; }
+  [data-theme="light"] .code-output.error { color:#991b1b; }
   .lesson-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
   .danger-btn { border:1px solid rgba(239,68,68,.5); color:#ef4444; background:transparent; border-radius: var(--radius-md); padding:9px 13px; cursor:pointer; font-weight:700; }
   .help-box { border-left: 4px solid var(--accent); background: var(--surface-muted); border-radius: 14px; padding: 14px; color: var(--text-secondary); line-height:1.65; margin-top:12px; }
@@ -624,11 +631,109 @@ function renderLesson(p) {
   const checks = ['I understand the goal of this project','I can name the main Python concepts','I can explain the input, processing, and output','I am ready to build a small version first'];
   document.getElementById('lesson-read').innerHTML = `<div class="lesson-grid"><div class="lesson-card"><h3>Reading: what you are learning</h3><p><strong>Main skills:</strong> ${escapeHTML(p.skills)}.</p><p>This project should be built in layers. First make the smallest version that works. Then add validation, repeated use, cleaner functions, and better messages.</p><ol><li><strong>Input:</strong> What information does the user or file provide?</li><li><strong>Process:</strong> What decisions, loops, functions, or objects transform that information?</li><li><strong>Output:</strong> What should the user see or what file/data should be created?</li></ol></div><div class="lesson-card"><h3>Before coding</h3>${checks.map((c,i)=>`<label class="mini-check"><input type="checkbox" onchange="saveLessonCheck(${p.index}, ${i}, this.checked)"><span>${c}</span></label>`).join('')}<div class="help-box">Read this once, then go to Practice. You do not need to memorize everything; the goal is to recognize the moving parts.</div></div></div>`;
   document.getElementById('lesson-practice').innerHTML = `<div class="lesson-grid"><div class="lesson-card"><h3>Interactive mini practice</h3><p>Answer these in your own words before building:</p><ol><li>What variable names will make the code easy to read?</li><li>What is the first tiny version you can run?</li><li>What could go wrong, and how should the program respond?</li></ol><div class="code-lab"><textarea id="practice-notes" placeholder="Write your plan here. Example: I need a variable for the user's choice, a loop to repeat, and a function to handle one calculation."></textarea></div><div class="lesson-actions"><button class="btn-primary" onclick="savePracticeNotes()">Save notes</button><button class="btn-secondary" onclick="givePracticeHint()">Give me a hint</button></div><div id="practice-hint" class="help-box" style="display:none"></div></div><div class="lesson-card"><h3>Concept check</h3><p>Use this small pattern as your guide:</p>${codeBlock('1. Get input\n2. Store it in clear variables\n3. Use if/loops/functions/classes as needed\n4. Print or save the result\n5. Test with normal and weird inputs')}</div></div>`;
-  document.getElementById('lesson-build').innerHTML = `<div class="lesson-grid"><div class="lesson-card"><h3>Build instructions</h3><ol><li>Create a new Python file named <code>${p.name.toLowerCase().replaceAll(' ', '_').replaceAll('—','').replaceAll('(','').replaceAll(')','')}.py</code>.</li><li>Write a comment at the top describing the goal.</li><li>Build the simplest working version first.</li><li>Run it after every 5–10 lines of code.</li><li>Add one improvement: validation, functions, saving data, or clearer output.</li></ol><div class="lesson-actions"><button class="btn-primary" onclick="markProjectComplete(${p.index})">Mark project complete</button><button class="btn-secondary" onclick="openBuildHelp()">I'm stuck on a step</button></div></div><div class="lesson-card code-lab"><h3>Your scratchpad</h3><textarea id="project-scratch" placeholder="Paste your code or error here. Then use the Stuck? tab for guided help."></textarea><div id="scratch-output" class="code-output">This page does not execute Python, but it helps you plan, debug, and request guided help.</div></div></div>`;
+  document.getElementById('lesson-build').innerHTML = `<div class="lesson-grid"><div class="lesson-card"><h3>Build instructions</h3><ol><li>Create a new Python file named <code>${p.name.toLowerCase().replaceAll(' ', '_').replaceAll('—','').replaceAll('(','').replaceAll(')','')}.py</code>.</li><li>Use the code runner on the right to build and test small pieces.</li><li>Run after every 5–10 lines of code.</li><li>Add one improvement: validation, functions, saving data, or clearer output.</li><li>When your version works, copy it into your real Python file.</li></ol><div class="help-box">Note: the browser runner supports regular Python and most standard-library lessons. Projects that need a web server, Selenium, external APIs, or files may still need your local terminal.</div><div class="lesson-actions"><button class="btn-primary" onclick="markProjectComplete(${p.index})">Mark project complete</button><button class="btn-secondary" onclick="openBuildHelp()">I'm stuck on a step</button></div></div><div class="lesson-card code-lab"><h3>Run Python here</h3><p>Type or paste Python code below, add optional input lines, then run it. Output and errors will appear immediately.</p><textarea id="project-scratch" spellcheck="false" placeholder="Write Python here...">${escapeHTML(getStarterCode(p))}</textarea><label class="runner-label" for="stdin-input">Program input, one response per line</label><textarea id="stdin-input" class="stdin-box" spellcheck="false" placeholder="Example for calculator:
++
+3
+4
+q"></textarea><div class="runner-toolbar"><button class="btn-primary" onclick="runProjectCode()">▶ Run code</button><button class="btn-secondary" onclick="loadSolutionIntoRunner()">Load solution into runner</button><button class="btn-secondary" onclick="clearRunnerOutput()">Clear output</button><span id="runner-status" class="runner-status">Runner not loaded yet.</span></div><div id="scratch-output" class="code-output">Click Run code to execute your Python in the browser.</div></div></div>`;
   document.getElementById('lesson-help').innerHTML = `<div class="lesson-card"><h3>Stuck helper</h3><p>Choose what is happening and the tutor will guide you without giving away the full answer first.</p><div class="lesson-actions"><button class="btn-secondary" onclick="showStuckHelp('start')">I don't know how to start</button><button class="btn-secondary" onclick="showStuckHelp('error')">I have an error</button><button class="btn-secondary" onclick="showStuckHelp('logic')">My code runs but is wrong</button><button class="btn-secondary" onclick="sendProjectToTutor()">Send this to AI Tutor tab</button></div><div id="stuck-answer" class="help-box">Pick one option above.</div></div>`;
   document.getElementById('lesson-solution').innerHTML = `<div class="lesson-card"><h3>Give up?</h3><p>Try the Learn, Practice, Build, and Stuck tabs first. When you reveal the solution, read the explanation line by line and then rebuild it from memory.</p><button class="danger-btn" onclick="revealSolution()">Give up — show the full code</button><div id="solution-panel" class="give-up-panel"><h3>Complete code</h3><pre class="solution-code"><code>${escapeHTML(p.solution)}</code></pre><h3>How it works</h3><ol><li>It imports any tools needed for the project.</li><li>It creates clear variables or functions for the main behavior.</li><li>It handles the main user flow from input to result.</li><li>It includes at least one safety check or clean structure so the project is easier to extend.</li><li>Your next task is to type it yourself, run it, then change one feature.</li></ol></div></div>`;
   loadLessonChecks(p.index);
 }
+
+function getStarterCode(p) {
+  return `# ${p.name}
+# Goal: ${p.summary}
+# Skills: ${p.skills}
+
+# Start small. Replace these comments one at a time.
+print("Hello from ${p.name}!")
+`;
+}
+
+let pyodideReadyPromise = null;
+async function getPyodideRuntime() {
+  if (!pyodideReadyPromise) {
+    const status = document.getElementById('runner-status');
+    if (status) status.textContent = 'Loading Python runtime...';
+    pyodideReadyPromise = loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' });
+  }
+  const pyodide = await pyodideReadyPromise;
+  const status = document.getElementById('runner-status');
+  if (status) status.textContent = 'Python runner ready.';
+  return pyodide;
+}
+
+async function runProjectCode() {
+  const code = document.getElementById('project-scratch')?.value || '';
+  const inputText = document.getElementById('stdin-input')?.value || '';
+  const output = document.getElementById('scratch-output');
+  const status = document.getElementById('runner-status');
+  if (!output) return;
+  output.classList.remove('error');
+  output.textContent = 'Running...';
+  try {
+    if (typeof loadPyodide === 'undefined') {
+      throw new Error('The Python runtime could not load. Check your internet connection, then refresh this file.');
+    }
+    const pyodide = await getPyodideRuntime();
+    const wrapped = `
+import sys, io, builtins, traceback
+_stdout = io.StringIO()
+_stderr = io.StringIO()
+_inputs = ${JSON.stringify(inputText.split(/\r?\n/))}
+_input_index = 0
+
+def _lesson_input(prompt=''):
+    global _input_index
+    print(prompt, end='')
+    if _input_index >= len(_inputs) or (_input_index == len(_inputs)-1 and _inputs[_input_index] == ''):
+        raise EOFError('No more input lines. Add more responses in the Program input box.')
+    value = _inputs[_input_index]
+    _input_index += 1
+    print(value)
+    return value
+
+builtins.input = _lesson_input
+sys.stdout = _stdout
+sys.stderr = _stderr
+try:
+${code.split('\n').map(line => '    ' + line).join('\n')}
+except Exception:
+    traceback.print_exc(file=_stderr)
+finally:
+    sys.stdout = sys.__stdout__
+    sys.stderr = sys.__stderr__
+_result = _stdout.getvalue()
+_error = _stderr.getvalue()
+_result + (('\n--- Error ---\n' + _error) if _error else '')
+`;
+    const result = await pyodide.runPythonAsync(wrapped);
+    output.textContent = result && result.trim() ? result : 'Code ran successfully with no output.';
+    if (String(result).includes('--- Error ---')) output.classList.add('error');
+    if (status) status.textContent = 'Finished.';
+  } catch (error) {
+    output.classList.add('error');
+    output.textContent = 'Runner error: ' + error.message;
+    if (status) status.textContent = 'Could not run code.';
+  }
+}
+
+function loadSolutionIntoRunner() {
+  const p = projectLessons[currentProjectIndex];
+  const editor = document.getElementById('project-scratch');
+  if (editor && p) editor.value = p.solution;
+  clearRunnerOutput('Solution loaded. Add any needed input lines, then click Run code.');
+}
+
+function clearRunnerOutput(message='Output cleared.') {
+  const out = document.getElementById('scratch-output');
+  if (out) {
+    out.classList.remove('error');
+    out.textContent = message;
+  }
+}
+
 function saveLessonCheck(projectIndex, checkIndex, checked) {
   const key = 'lesson_checks_' + projectIndex;
   const saved = JSON.parse(localStorage.getItem(key) || '{}');
