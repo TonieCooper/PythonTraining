@@ -1,0 +1,478 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); color: var(--color-text-primary); }
+  .app { max-width: 680px; padding: 1.5rem 0; }
+  .header { margin-bottom: 1.5rem; }
+  .header h1 { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+  .header p { font-size: 14px; color: var(--color-text-secondary); }
+  .tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; border-bottom: 0.5px solid var(--color-border-tertiary); padding-bottom: 0; }
+  .tab { padding: 8px 14px; font-size: 13px; cursor: pointer; border: none; background: none; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -0.5px; transition: all 0.15s; }
+  .tab.active { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); font-weight: 500; }
+  .tab:hover:not(.active) { color: var(--color-text-primary); }
+  .section { display: none; }
+  .section.active { display: block; }
+  .phase-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 12px; cursor: pointer; transition: border-color 0.15s; }
+  .phase-card:hover { border-color: var(--color-border-secondary); }
+  .phase-card.expanded { border-color: var(--color-border-primary); }
+  .phase-header { display: flex; align-items: center; gap: 12px; }
+  .phase-badge { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; flex-shrink: 0; }
+  .badge-beginner { background: #E1F5EE; color: #085041; }
+  .badge-intermediate { background: #E6F1FB; color: #0C447C; }
+  .badge-advanced { background: #EEEDFE; color: #3C3489; }
+  .phase-info { flex: 1; }
+  .phase-title { font-size: 15px; font-weight: 500; }
+  .phase-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+  .phase-toggle { font-size: 18px; color: var(--color-text-tertiary); transition: transform 0.2s; }
+  .phase-toggle.open { transform: rotate(180deg); }
+  .phase-body { display: none; margin-top: 1rem; padding-top: 1rem; border-top: 0.5px solid var(--color-border-tertiary); }
+  .phase-body.show { display: block; }
+  .project-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; padding: 10px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); }
+  .project-icon { font-size: 18px; margin-top: 1px; flex-shrink: 0; }
+  .project-text { flex: 1; }
+  .project-name { font-size: 13px; font-weight: 500; }
+  .project-desc { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; line-height: 1.5; }
+  .project-btn { margin-top: 8px; padding: 5px 10px; font-size: 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: transparent; cursor: pointer; color: var(--color-text-secondary); }
+  .project-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .course-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 12px; }
+  .course-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tag { font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 500; }
+  .tag-beginner { background: #E1F5EE; color: #085041; }
+  .tag-all { background: #E6F1FB; color: #0C447C; }
+  .tag-hours { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .tag-rating { background: #FAEEDA; color: #633806; }
+  .course-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .course-instructor { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 10px; }
+  .course-link { font-size: 12px; color: var(--color-text-info); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+  .course-link:hover { text-decoration: underline; }
+  .ai-box { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .ai-box textarea { width: 100%; min-height: 80px; padding: 8px 10px; font-size: 13px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); font-family: var(--font-sans); resize: vertical; }
+  .ai-box textarea:focus { outline: none; border-color: var(--color-border-primary); }
+  .ai-response { margin-top: 10px; font-size: 13px; line-height: 1.7; color: var(--color-text-primary); white-space: pre-wrap; }
+  .ai-response.loading { color: var(--color-text-secondary); font-style: italic; }
+  .btn-primary { padding: 7px 16px; font-size: 13px; font-weight: 500; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); cursor: pointer; margin-top: 8px; }
+  .btn-primary:hover { background: var(--color-background-secondary); }
+  .quick-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+  .quick-btn { padding: 6px 12px; font-size: 12px; border: 0.5px solid var(--color-border-tertiary); border-radius: 20px; background: transparent; cursor: pointer; color: var(--color-text-secondary); transition: all 0.15s; }
+  .quick-btn:hover { border-color: var(--color-border-secondary); color: var(--color-text-primary); background: var(--color-background-secondary); }
+  .progress-track { margin-bottom: 1.5rem; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .progress-bar-bg { height: 6px; background: var(--color-background-secondary); border-radius: 3px; }
+  .progress-bar-fill { height: 6px; background: #1D9E75; border-radius: 3px; transition: width 0.3s; }
+  .checklist { display: flex; flex-direction: column; gap: 8px; }
+  .check-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); cursor: pointer; }
+  .check-item input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; accent-color: #1D9E75; }
+  .check-label { font-size: 13px; }
+  .check-item.done .check-label { text-decoration: line-through; color: var(--color-text-secondary); }
+</style>
+
+<div class="app">
+  <h2 class="sr-only">Python Learning Path — beginner to advanced, project-based</h2>
+
+  <div class="header">
+    <h1><i class="ti ti-brand-python" aria-hidden="true" style="font-size:20px; margin-right:6px; color:#1D9E75;"></i>Python learning path</h1>
+    <p>Beginner → Advanced, built around real projects. Powered by curated Udemy courses.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('roadmap')">Roadmap</button>
+    <button class="tab" onclick="switchTab('courses')">Courses</button>
+    <button class="tab" onclick="switchTab('tracker')">Tracker</button>
+    <button class="tab" onclick="switchTab('tutor')">AI tutor</button>
+  </div>
+
+  <!-- ROADMAP -->
+  <div id="tab-roadmap" class="section active">
+
+    <div class="phase-card" onclick="togglePhase(this)">
+      <div class="phase-header">
+        <div class="phase-badge badge-beginner">1</div>
+        <div class="phase-info">
+          <div class="phase-title">Phase 1 — Python fundamentals</div>
+          <div class="phase-sub">Weeks 1–3 · 4 projects · No prior experience needed</div>
+        </div>
+        <div class="phase-toggle">⌄</div>
+      </div>
+      <div class="phase-body">
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-calculator" aria-hidden="true" style="color:#1D9E75;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 1 — CLI calculator</div>
+            <div class="project-desc">Variables, operators, input(), if/elif/else, while loops. Build a reusable calculator that runs in the terminal.</div>
+            <button class="project-btn" onclick="askTutor('Walk me through building a CLI calculator in Python step by step. I am a complete beginner.')">Start this project ↗</button>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-dice" aria-hidden="true" style="color:#1D9E75;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 2 — Number guessing game</div>
+            <div class="project-desc">Random module, for loops, functions, return values. User guesses a secret number with hints.</div>
+            <button class="project-btn" onclick="askTutor('Help me build a number guessing game in Python. Teach me step by step: random module, loops, and functions.')">Start this project ↗</button>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-notes" aria-hidden="true" style="color:#1D9E75;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 3 — To-do list (file storage)</div>
+            <div class="project-desc">Lists, dictionaries, file I/O (reading/writing txt). Data persists between runs.</div>
+            <button class="project-btn" onclick="askTutor('Teach me to build a Python CLI to-do list app that saves data to a text file. Cover lists, dicts, and file I/O.')">Start this project ↗</button>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-password" aria-hidden="true" style="color:#1D9E75;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 4 — Password generator</div>
+            <div class="project-desc">String manipulation, random.choice(), list comprehensions, modules. Generates secure passwords by user criteria.</div>
+            <button class="project-btn" onclick="askTutor('Help me build a Python password generator. Teach me string methods, random module, and list comprehensions step by step.')">Start this project ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-card" onclick="togglePhase(this)">
+      <div class="phase-header">
+        <div class="phase-badge badge-intermediate">2</div>
+        <div class="phase-info">
+          <div class="phase-title">Phase 2 — OOP & data</div>
+          <div class="phase-sub">Weeks 4–6 · 4 projects · Classes, APIs, CSV/JSON</div>
+        </div>
+        <div class="phase-toggle">⌄</div>
+      </div>
+      <div class="phase-body">
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-cards" aria-hidden="true" style="color:#185FA5;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 5 — Flashcard quiz app</div>
+            <div class="project-desc">OOP: classes, __init__, methods, inheritance. Build a Flashcard and Deck class with a quiz loop.</div>
+            <button class="project-btn" onclick="askTutor('Teach me OOP in Python by building a flashcard quiz app. Start from class basics and build up to inheritance.')">Start this project ↗</button>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-cloud-download" aria-hidden="true" style="color:#185FA5;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 6 — Weather CLI (live API)</div>
+            <div class="project-desc">HTTP requests, JSON parsing, environment variables, error handling. Fetch real weather with OpenWeatherMap.</div>
+            <button class="project-btn" onclick="askTutor('Help me build a Python weather app using the OpenWeatherMap API. Teach me requests, JSON parsing, and error handling step by step.')">Start this project ↗</button>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-table" aria-hidden="true" style="color:#185FA5;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 7 — CSV expense tracker</div>
+            <div class="project-desc">csv module, pandas basics, data aggregation, matplotlib charts. Track and visualize monthly spending.</div>
+            <button class="project-btn" onclick="askTutor('Help me build a Python expense tracker that reads CSV files and charts spending using pandas and matplotlib. Step by step.')">Start this project ↗</button>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-spider" aria-hidden="true" style="color:#185FA5;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 8 — Web scraper</div>
+            <div class="project-desc">BeautifulSoup, requests, CSS selectors, saving to CSV. Scrape product prices or news headlines.</div>
+            <button class="project-btn" onclick="askTutor('Teach me Python web scraping from scratch using BeautifulSoup and requests. Help me build a scraper that saves results to CSV.')">Start this project ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-card" onclick="togglePhase(this)">
+      <div class="phase-header">
+        <div class="phase-badge badge-advanced">3</div>
+        <div class="phase-info">
+          <div class="phase-title">Phase 3 — Web & automation</div>
+          <div class="phase-sub">Weeks 7–10 · 4 projects · Flask, SQLite, Selenium</div>
+        </div>
+        <div class="phase-toggle">⌄</div>
+      </div>
+      <div class="phase-body">
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-server" aria-hidden="true" style="color:#534AB7;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 9 — REST API with Flask</div>
+            <div class="project-desc">Flask routes, SQLite, CRUD operations, JSON responses. Build a bookmarks or notes REST API.</div>
+            <button class="project-btn" onclick="askTutor('Help me build a REST API with Flask and SQLite in Python. Cover routing, CRUD operations, and JSON responses step by step.')">Start this project ↗</button>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-robot" aria-hidden="true" style="color:#534AB7;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 10 — Browser automation bot</div>
+            <div class="project-desc">Selenium, WebDriver, CSS/XPath selectors, waits. Automate a repetitive web task end-to-end.</div>
+            <button class="project-btn" onclick="askTutor('Teach me Python browser automation with Selenium. Help me build a bot that automates a real web task step by step.')">Start this project ↗</button>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-mail" aria-hidden="true" style="color:#534AB7;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 11 — Automated email sender</div>
+            <div class="project-desc">smtplib, email.mime, scheduling with schedule library. Send automated digest or birthday emails.</div>
+            <button class="project-btn" onclick="askTutor('Help me build a Python automated email sender using smtplib. Walk me through MIME messages, templates, and scheduling.')">Start this project ↗</button>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-layout-dashboard" aria-hidden="true" style="color:#534AB7;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 12 — Data dashboard (Streamlit)</div>
+            <div class="project-desc">Streamlit, pandas, plotly, file upload. Interactive data dashboard deployable in minutes.</div>
+            <button class="project-btn" onclick="askTutor('Help me build an interactive data dashboard with Streamlit and plotly in Python. Walk me through it step by step from scratch.')">Start this project ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase-card" onclick="togglePhase(this)">
+      <div class="phase-header">
+        <div class="phase-badge" style="background:#FAEEDA;color:#633806;">4</div>
+        <div class="phase-info">
+          <div class="phase-title">Phase 4 — Advanced & AI</div>
+          <div class="phase-sub">Weeks 11–14 · 4 projects · Decorators, async, ML, LangChain</div>
+        </div>
+        <div class="phase-toggle">⌄</div>
+      </div>
+      <div class="phase-body">
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-binary-tree" aria-hidden="true" style="color:#BA7517;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 13 — Async web crawler</div>
+            <div class="project-desc">asyncio, aiohttp, concurrency. Crawl multiple URLs simultaneously — massively faster than sync.</div>
+            <button class="project-btn" onclick="askTutor('Teach me async Python (asyncio + aiohttp) by building an async web crawler. Explain concurrency concepts and walk me through code.')">Start this project ↗</button>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-chart-dots" aria-hidden="true" style="color:#BA7517;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 14 — ML price predictor</div>
+            <div class="project-desc">scikit-learn, feature engineering, train/test split, model evaluation. Predict house or stock prices.</div>
+            <button class="project-btn" onclick="askTutor('Help me build a machine learning price predictor in Python using scikit-learn. Teach me the full ML workflow step by step.')">Start this project ↗</button>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-message-chatbot" aria-hidden="true" style="color:#BA7517;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 15 — AI chatbot with LangChain</div>
+            <div class="project-desc">LangChain, OpenAI API, memory chains, prompt templates. Build a context-aware chatbot agent.</div>
+            <button class="project-btn" onclick="askTutor('Help me build an AI chatbot using LangChain and Python. Teach me chains, memory, and prompt templates step by step.')">Start this project ↗</button>
+          </div>
+        </div>
+        <div class="project-item">
+          <div class="project-icon"><i class="ti ti-package" aria-hidden="true" style="color:#BA7517;"></i></div>
+          <div class="project-text">
+            <div class="project-name">Project 16 — Publish a Python package</div>
+            <div class="project-desc">pyproject.toml, setuptools, PyPI, unit tests with pytest, CI/CD. Package your own utility library.</div>
+            <button class="project-btn" onclick="askTutor('Teach me how to create and publish a Python package to PyPI. Walk me through pyproject.toml, pytest, and the full publish flow.')">Start this project ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COURSES -->
+  <div id="tab-courses" class="section">
+    <p style="font-size:13px; color:var(--color-text-secondary); margin-bottom:1rem;">Top-rated Udemy courses matched to your beginner→advanced goal. All have coding exercises.</p>
+
+    <div class="course-card">
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+        <span style="font-size:11px; font-weight:500; padding:3px 8px; border-radius:20px; background:#E1F5EE; color:#085041;">⭐ Best pick</span>
+      </div>
+      <div class="course-meta">
+        <span class="tag tag-rating">★ 4.7 · 424k reviews</span>
+        <span class="tag tag-all">All levels</span>
+        <span class="tag tag-hours">56h · 604 lectures</span>
+      </div>
+      <div class="course-title">100 Days of Code™: The Complete Python Pro Bootcamp</div>
+      <div class="course-instructor">Dr. Angela Yu</div>
+      <a class="course-link" href="https://intuit.udemy.com/course/100-days-of-code" target="_blank">Open in Udemy <i class="ti ti-external-link" style="font-size:12px;" aria-hidden="true"></i></a>
+    </div>
+
+    <div class="course-card">
+      <div class="course-meta">
+        <span class="tag tag-rating">★ 4.6 · 58k reviews</span>
+        <span class="tag tag-beginner">Beginner</span>
+        <span class="tag tag-hours">9h · 74 lectures</span>
+      </div>
+      <div class="course-title">The Python Bible™ | Everything You Need to Program in Python</div>
+      <div class="course-instructor">Ziyad Yehia</div>
+      <a class="course-link" href="https://intuit.udemy.com/course/the-python-bible" target="_blank">Open in Udemy <i class="ti ti-external-link" style="font-size:12px;" aria-hidden="true"></i></a>
+    </div>
+
+    <div class="course-card">
+      <div class="course-meta">
+        <span class="tag tag-rating">★ 4.6 · 14k reviews</span>
+        <span class="tag tag-beginner">Beginner</span>
+        <span class="tag tag-hours">17h · 110 lectures</span>
+      </div>
+      <div class="course-title">Complete 2026 Python Bootcamp: Learn Python from Scratch</div>
+      <div class="course-instructor">Haris Ali Khan</div>
+      <a class="course-link" href="https://intuit.udemy.com/course/codewithharry-python" target="_blank">Open in Udemy <i class="ti ti-external-link" style="font-size:12px;" aria-hidden="true"></i></a>
+    </div>
+
+    <div class="course-card">
+      <div class="course-meta">
+        <span class="tag tag-rating">★ 4.5 · 73k reviews</span>
+        <span class="tag tag-all">All levels</span>
+        <span class="tag tag-hours">49h · 453 lectures</span>
+      </div>
+      <div class="course-title">Python Mega Course: Build 20 Real-World Apps and AI Agents</div>
+      <div class="course-instructor">Ardit Sulce</div>
+      <a class="course-link" href="https://intuit.udemy.com/course/the-python-mega-course" target="_blank">Open in Udemy <i class="ti ti-external-link" style="font-size:12px;" aria-hidden="true"></i></a>
+    </div>
+
+    <div class="course-card">
+      <div class="course-meta">
+        <span class="tag tag-rating">★ 4.5 · 22k reviews</span>
+        <span class="tag tag-all">All levels</span>
+        <span class="tag tag-hours">35h · 346 lectures</span>
+      </div>
+      <div class="course-title">The Complete Python Course | Learn Python by Doing in 2026</div>
+      <div class="course-instructor">Jose Salvatierra & Rob Percival</div>
+      <a class="course-link" href="https://intuit.udemy.com/course/the-complete-python-course" target="_blank">Open in Udemy <i class="ti ti-external-link" style="font-size:12px;" aria-hidden="true"></i></a>
+    </div>
+
+    <div class="course-card">
+      <div class="course-meta">
+        <span class="tag tag-rating">★ 4.5 · 8.6k reviews</span>
+        <span class="tag tag-all">All levels</span>
+        <span class="tag tag-hours">80h · 776 lectures</span>
+      </div>
+      <div class="course-title">Python Masterclass 2026: Build 24 Real World Python Projects</div>
+      <div class="course-instructor">Ashutosh Pawar</div>
+      <a class="course-link" href="https://intuit.udemy.com/course/python-masterclass-course" target="_blank">Open in Udemy <i class="ti ti-external-link" style="font-size:12px;" aria-hidden="true"></i></a>
+    </div>
+  </div>
+
+  <!-- TRACKER -->
+  <div id="tab-tracker" class="section">
+    <div class="progress-track">
+      <div class="progress-label"><span>Overall progress</span><span id="prog-pct">0%</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-bar" style="width:0%"></div></div>
+    </div>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem;">Check off projects as you complete them. Progress saves in this session.</p>
+    <div class="checklist" id="checklist"></div>
+  </div>
+
+  <!-- AI TUTOR -->
+  <div id="tab-tutor" class="section">
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem;">Ask anything about Python or your current project. Your AI tutor explains concepts and writes code with you step by step.</p>
+    <div class="quick-btns">
+      <button class="quick-btn" onclick="fillQ('What is the difference between a list and a dictionary in Python?')">Lists vs dicts</button>
+      <button class="quick-btn" onclick="fillQ('Explain Python OOP: classes, __init__, and self with a simple example')">Explain OOP</button>
+      <button class="quick-btn" onclick="fillQ('What are Python decorators and when should I use them?')">Decorators</button>
+      <button class="quick-btn" onclick="fillQ('How does error handling with try/except work in Python?')">Error handling</button>
+      <button class="quick-btn" onclick="fillQ('What is a list comprehension and how do I write one?')">List comprehensions</button>
+      <button class="quick-btn" onclick="fillQ('Explain async/await in Python with a simple example')">Async/await</button>
+    </div>
+    <div class="ai-box">
+      <textarea id="q-input" placeholder="Ask your Python tutor anything... e.g. 'Why isn't my for loop working?' or 'How do I read a CSV file?'"></textarea>
+      <button class="btn-primary" onclick="askAI()"><i class="ti ti-send" aria-hidden="true"></i> Ask tutor ↗</button>
+      <div class="ai-response" id="ai-out"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const projects = [
+  "CLI calculator","Number guessing game","To-do list (file storage)","Password generator",
+  "Flashcard quiz app","Weather CLI (live API)","CSV expense tracker","Web scraper",
+  "REST API with Flask","Browser automation bot","Automated email sender","Data dashboard (Streamlit)",
+  "Async web crawler","ML price predictor","AI chatbot with LangChain","Publish a Python package"
+];
+
+function buildChecklist() {
+  const cl = document.getElementById('checklist');
+  const saved = JSON.parse(localStorage.getItem('py_progress') || '{}');
+  projects.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'check-item' + (saved[i] ? ' done' : '');
+    div.innerHTML = `<input type="checkbox" id="ck${i}" ${saved[i]?'checked':''} onchange="toggleCheck(${i}, this)"><label class="check-label" for="ck${i}">${p}</label>`;
+    cl.appendChild(div);
+  });
+  updateProgress();
+}
+
+function toggleCheck(i, cb) {
+  try {
+    const saved = JSON.parse(localStorage.getItem('py_progress') || '{}');
+    saved[i] = cb.checked;
+    localStorage.setItem('py_progress', JSON.stringify(saved));
+  } catch(e) {}
+  const item = cb.parentElement;
+  item.classList.toggle('done', cb.checked);
+  updateProgress();
+}
+
+function updateProgress() {
+  const cbs = document.querySelectorAll('#checklist input[type=checkbox]');
+  let done = 0;
+  cbs.forEach(c => { if(c.checked) done++; });
+  const pct = Math.round((done / projects.length) * 100);
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-bar').style.width = pct + '%';
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function togglePhase(card) {
+  const body = card.querySelector('.phase-body');
+  const toggle = card.querySelector('.phase-toggle');
+  const isOpen = body.classList.contains('show');
+  body.classList.toggle('show', !isOpen);
+  toggle.classList.toggle('open', !isOpen);
+  card.classList.toggle('expanded', !isOpen);
+}
+
+function fillQ(q) {
+  document.getElementById('q-input').value = q;
+  document.querySelector('.tab[onclick="switchTab(\'tutor\')"]').click();
+}
+
+function askTutor(q) {
+  document.getElementById('q-input').value = q;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelector('.tab[onclick="switchTab(\'tutor\')"]').classList.add('active');
+  document.getElementById('tab-tutor').classList.add('active');
+  askAI();
+}
+
+async function askAI() {
+  const q = document.getElementById('q-input').value.trim();
+  if (!q) return;
+  const out = document.getElementById('ai-out');
+  out.className = 'ai-response loading';
+  out.textContent = 'Thinking...';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are a friendly, hands-on Python tutor for a beginner who wants to learn by building real projects. 
+Rules:
+- Always teach by doing. Give concrete code examples.
+- Explain WHY, not just WHAT.
+- Break every answer into clear steps, numbered when appropriate.
+- Use code blocks with triple backticks and python tag.
+- Keep explanations tight. Beginner-friendly but never condescending.
+- If asked to walk through a project, give a full step-by-step build with working code.
+- End with one "next step" suggestion to keep momentum.`,
+        messages: [{ role: 'user', content: q }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.find(b => b.type === 'text')?.text || 'No response.';
+    out.className = 'ai-response';
+    out.textContent = text;
+  } catch(e) {
+    out.className = 'ai-response';
+    out.textContent = 'Could not reach the tutor right now. Please try again.';
+  }
+}
+
+buildChecklist();
+</script>
